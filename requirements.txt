@@ -1,7 +1,6 @@
-asgiref @ file:///C:/Users/task_177184284665403/croot/asgiref_1771842962939/work
+asgiref==3.7.2
 Django==4.2.14
 packaging==26.0
 pillow==12.2.0
-sqlparse @ file:///C:/miniconda3/conda-bld/sqlparse_1764240088308/work
-typing_extensions @ file:///C:/b/abs_ecq8gc0vbm/croot/typing_extensions_1756281142218/work
+sqlparse==0.4.4
 tzdata==2026.1
