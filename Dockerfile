@@ -9,12 +9,10 @@ ENV DJANGO_SETTINGS_MODULE=dashboard_project.settings
 # Set work directory
 WORKDIR /app
 
-# Install system dependencies
+# Install system dependencies (SQLite requires sqlite3 library)
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        gcc \
-        libpq-dev \
-        python3-dev \
+        sqlite3 \
         curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -25,20 +23,19 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 # Copy project files
 COPY . .
 
-# Create static directory
-RUN mkdir -p static
+# Create directory for SQLite database
+RUN mkdir -p /data
 
-# Collect static files (will be run as part of entrypoint)
-# Create entrypoint script
+# Create entrypoint script สำหรับ SQLite
 RUN echo '#!/bin/bash\n\
 set -e\n\
 \n\
-# Wait for database if needed (uncomment if using Postgres)\n\
-# echo "Waiting for database..."\n\
-# while ! nc -z \$DB_HOST \$DB_PORT; do\n\
-#   sleep 0.1\n\
-# done\n\
-# echo "Database started"\n\
+# Check if database exists, if not create it\n\
+if [ ! -f "/data/db.sqlite3" ]; then\n\
+    echo "Creating new SQLite database..."\n\
+    touch /data/db.sqlite3\n\
+    chmod 666 /data/db.sqlite3\n\
+fi\n\
 \n\
 # Apply database migrations\n\
 python manage.py migrate --noinput\n\
@@ -46,7 +43,7 @@ python manage.py migrate --noinput\n\
 # Collect static files\n\
 python manage.py collectstatic --noinput --clear\n\
 \n\
-# Create superuser if not exists (uncomment for production)\n\
+# Create superuser if not exists (optional)\n\
 # echo "from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.filter(username=\"admin\").exists() or User.objects.create_superuser(\"admin\", \"admin@example.com\", \"admin123\")" | python manage.py shell\n\
 \n\
 # Start Gunicorn\n\

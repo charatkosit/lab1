@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    # สำหรับ development ใช้ runserver
+    command: python manage.py runserver 0.0.0.0:8000
+    # สำหรับ production ให้ใช้ entrypoint.sh (default)
+    # command: /app/entrypoint.sh
+    volumes:
+      - .:/app
+      - static_volume:/app/static
+      - sqlite_data:/data  # เก็บไฟล์ SQLite database
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=dashboard_project.settings
+      - DEBUG=1
+      # ตั้งค่า DATABASE_URL สำหรับ SQLite
+      - DATABASE_URL=sqlite:////data/db.sqlite3
+    # restart policy สำหรับ production
+    # restart: unless-stopped
+
+volumes:
+  static_volume:
+  sqlite_data:
